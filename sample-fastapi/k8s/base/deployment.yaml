@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sample-fastapi
+  labels:
+    app: sample-fastapi
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sample-fastapi
+  template:
+    metadata:
+      labels:
+        app: sample-fastapi
+      annotations:
+        # Auto-instrumentation disabled in favor of manual configuration in telemetry.py
+        # instrumentation.opentelemetry.io/inject-python: "sample-fastapi-instrumentation"
+
+        # Pyroscope profiling은 Push Mode 사용 (telemetry.py에서 구성)
+        # Python 애플리케이션은 pyroscope.configure()로 직접 전송
+        # Pull mode는 Go 언어의 pprof 엔드포인트가 필요하므로 사용 안 함
+    spec:
+      containers:
+      - name: fastapi
+        image: localhost/sample-fastapi:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+          name: http
+          protocol: TCP
+        env:
+        - name: PYROSCOPE_SERVER_ADDRESS
+          value: "http://pyroscope-distributor.pyroscope.svc.cluster.local:4040"
+        - name: PYROSCOPE_APPLICATION_NAME
+          value: "sample-fastapi"
+        # Manual OTel Configuration
+        - name: OTEL_SERVICE_NAME
+          value: "sample-fastapi"
+        - name: OTEL_TRACES_EXPORTER
+          value: "otlp"
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: "http://otel-collector-collector.observability.svc.cluster.local:4318/v1/traces"
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5

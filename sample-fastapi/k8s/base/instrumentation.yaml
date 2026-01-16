@@ -1,0 +1,19 @@
+apiVersion: opentelemetry.io/v1alpha1
+kind: Instrumentation
+metadata:
+  name: sample-fastapi-instrumentation
+  namespace: default
+spec:
+  exporter:
+    endpoint: http://otel-collector-collector.observability.svc.cluster.local:4318
+  # propagators: 분산 추적을 위한 컨텍스트 전파 방식 설정
+  # - tracecontext: W3C Trace Context 표준 (가장 널리 사용되는 표준 형식)
+  # - baggage: W3C Baggage 표준 (추가 메타데이터를 서비스 간 전파)
+  # - b3: Zipkin의 B3 헤더 형식 (Zipkin과의 하위 호환성을 위해 사용)
+  propagators:
+    - tracecontext
+    - baggage
+    # - b3
+  sampler:
+    type: parentbased_traceidratio
+    argument: "1.0"

@@ -1,0 +1,18 @@
+[project]
+name = "sample-fastapi"
+version = "0.1.0"
+description = "FastAPI application with PyTorch DLRM"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "fastapi>=0.128.0",
+    "uvicorn>=0.40.0",
+    "torch>=2.5.0",
+    "pydantic>=2.10.0",
+    "numpy>=2.0.0",
+    "opentelemetry-api>=1.22.0",
+    "opentelemetry-sdk>=1.22.0",
+    "opentelemetry-exporter-otlp-proto-http>=1.22.0",
+    "pyroscope-io>=0.8.7",
+    "pyroscope-otel>=0.1.0",
+]
